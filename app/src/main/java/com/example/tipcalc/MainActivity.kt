@@ -30,6 +30,7 @@ fun TipCalculatorScreen() {
     var orderAmount by remember { mutableStateOf("") }
     var dishCount by remember { mutableStateOf("") }
     var tipPercent by remember { mutableFloatStateOf(0f) }
+    var discountPercent by remember { mutableIntStateOf(3) }
 
     Column(
         modifier = Modifier
@@ -87,6 +88,38 @@ fun TipCalculatorScreen() {
             Text(text = "0%")
             Text(text = "${tipPercent.toInt()}%")
             Text(text = "25%")
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(text = "Скидка:")
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            val discounts = listOf(3, 5, 7, 10)
+
+            discounts.forEach { discount ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    RadioButton(
+                        selected = discountPercent == discount,
+                        onClick = null
+                    )
+
+                    Text(text = "$discount%")
+                }
+            }
+        }
+
+        val count = dishCount.toIntOrNull()
+
+        discountPercent = when {
+            count == null || count <= 2 -> 3
+            count <= 5 -> 5
+            count <= 10 -> 7
+            else -> 10
         }
     }
 }
