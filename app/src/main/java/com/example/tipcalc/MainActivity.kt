@@ -121,5 +121,88 @@ fun TipCalculatorScreen() {
             count <= 10 -> 7
             else -> 10
         }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        var result by remember {
+            mutableStateOf<TipCalculation?>(null)
+        }
+
+        Button(
+            onClick = {
+                val amount = orderAmount
+                    .replace(',', '.')
+                    .toDoubleOrNull()
+
+                if (amount != null && amount > 0 && count != null && count > 0) {
+                    result = calculateTip(
+                        amount = amount,
+                        discountPercent = discountPercent,
+                        tipPercent = tipPercent
+                    )
+                } else {
+                    result = null
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Рассчитать")
+        }
+
+        result?.let { calculation ->
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(text = "Результат расчёта:")
+
+            Text(
+                text = "Скидка: %.2f".format(calculation.discountAmount)
+            )
+
+            Text(
+                text = "Сумма со скидкой: %.2f".format(
+                    calculation.discountedAmount
+                )
+            )
+
+            Text(
+                text = "Чаевые: %.2f".format(calculation.tipAmount)
+            )
+
+            Text(
+                text = "Итого к оплате: %.2f".format(
+                    calculation.finalAmount
+                ),
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
     }
+}
+
+data class TipCalculation(
+    val discountAmount: Double,
+    val discountedAmount: Double,
+    val tipAmount: Double,
+    val finalAmount: Double
+)
+
+fun calculateTip(
+    amount: Double,
+    discountPercent: Int,
+    tipPercent: Float
+): TipCalculation {
+
+    val discount = amount * discountPercent / 100.0
+
+    val discountedAmount = amount - discount
+
+    val tip = discountedAmount * tipPercent / 100.0
+
+    val total = discountedAmount + tip
+
+    return TipCalculation(
+        discountAmount = discount,
+        discountedAmount = discountedAmount,
+        tipAmount = tip,
+        finalAmount = total
+    )
 }
