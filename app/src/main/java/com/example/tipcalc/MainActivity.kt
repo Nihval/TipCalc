@@ -97,7 +97,7 @@ fun TipCalculatorScreen() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            val discounts = listOf(3, 5, 7, 10)
+            val discounts = listOf(3, 5, 7, 10, 15)
 
             discounts.forEach { discount ->
                 Column(
@@ -119,7 +119,8 @@ fun TipCalculatorScreen() {
             count == null || count <= 2 -> 3
             count <= 5 -> 5
             count <= 10 -> 7
-            else -> 10
+            count <= 14 -> 10
+            else -> 15
         }
 
         Spacer(modifier = Modifier.height(28.dp))
